@@ -4,6 +4,31 @@
 
 BookEase is a Django-based bookkeeping system designed for small businesses. It uses PostgreSQL (including Supabase PostgreSQL) for persistent data storage and Django templates for its user interface.
 
+## Live Deployment (Project Development 4)
+
+- **Deployment Link:** https://bookease-reusora.onrender.com
+- **GitHub Repository:** https://github.com/LanceAngeloReusora/BookEase-Reusora-LanceAngelo-G5
+- Hosting: Render (free web service, gunicorn + WhiteNoise). Database: Supabase PostgreSQL (session pooler).
+- The free plan sleeps when unused, so the first load can take about a minute.
+
+### Test accounts (test-only passwords)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Business Owner (OWNER) | owner.demo@bookease.test | Owner-Demo-2026 |
+| Administrator (ADMIN) | admin.demo@bookease.test | Admin-Demo-2026 |
+
+The Owner account comes with sample categories, customers, suppliers and transactions. These accounts are created by `python manage.py seed_demo`, which runs on every deploy and never overwrites existing data.
+
+### Deployment steps followed
+
+1. Added `gunicorn` and `whitenoise` to `requirements.txt`; configured WhiteNoise, `STATIC_ROOT`, `SECURE_PROXY_SSL_HEADER`, and HTTPS-only cookies in `config/settings.py`.
+2. Added `build.sh` (install, `collectstatic`, `migrate`, `seed_demo`).
+3. Worked on branch `deploy/production-settings`, opened a PR into `develop`, then a PR from `develop` into `main`.
+4. In Render: **New > Web Service**, connected this repository, branch `main`, runtime Python 3, build command `./build.sh`, start command `gunicorn config.wsgi`, instance type Free.
+5. Set these environment variables on Render (never committed): `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` (the Render domain; `https://` is needed for the latter), `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_SSLMODE=require`, `PYTHON_VERSION=3.12.7`.
+6. Deployed, then checked the live site in a private window: login for both roles, the core transaction feature, the custom 404 page, and static files over HTTPS.
+
 ## Project Development 2 – Core Feature
 
 The core feature implemented in this increment is **Income and Expense Transaction Management (F-03)** from the approved Software Design Document (SDD).
@@ -363,4 +388,4 @@ The existing standard features from Project Development 1 remain part of the sys
 **GitHub Repository:**  
 https://github.com/LanceAngeloReusora/BookEase-Reusora-LanceAngelo-G5
 
-**Project Development:** 3 – Hardening of Core Features
+**Project Development:** 4 – Deployment and Final SRS (builds on PD3 Hardening)
