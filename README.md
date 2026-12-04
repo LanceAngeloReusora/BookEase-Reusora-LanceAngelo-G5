@@ -388,4 +388,4 @@ The existing standard features from Project Development 1 remain part of the sys
 **GitHub Repository:**  
 https://github.com/LanceAngeloReusora/BookEase-Reusora-LanceAngelo-G5
 
-**Project Development:** 3 – Hardening of Core Features
+**Project Development:** 4 – Deployment and Final SRS (builds on PD3 Hardening)
