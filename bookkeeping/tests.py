@@ -352,3 +352,26 @@ class SupportingRecordsTests(TestCase):
         )
         self.assertRedirects(response, reverse("bookkeeping:contact_list", args=["suppliers"]))
         self.assertTrue(Supplier.objects.filter(user=self.owner, name="Office Depot").exists())
+
+
+class FilterCrashRegressionTests(TestCase):
+    """PD4 fix: odd filter values must give a normal page, never a 500 error."""
+
+    def setUp(self):
+        self.owner = make_owner()
+        self.client.force_login(self.owner)
+
+    def test_impossible_dates_in_transaction_filter_do_not_crash(self):
+        for value in ("2026-13-45", "2026-02-30", "abc", "0000-00-00"):
+            for field in ("date_from", "date_to"):
+                response = self.client.get(reverse("bookkeeping:transaction_list"), {field: value})
+                self.assertEqual(response.status_code, 200, (field, value))
+
+    def test_impossible_dates_on_dashboard_do_not_crash(self):
+        response = self.client.get(reverse("accounts:owner_dashboard"), {"date_from": "2026-13-45", "date_to": "2026-02-30"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_odd_category_values_do_not_crash(self):
+        for value in ("%C2%B2", "%D9%A1", "99999999999999999999", "-1", "abc"):
+            response = self.client.get(f"{reverse('bookkeeping:transaction_list')}?category={value}")
+            self.assertEqual(response.status_code, 200, value)

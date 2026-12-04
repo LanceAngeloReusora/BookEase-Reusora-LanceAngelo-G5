@@ -6,12 +6,11 @@ from django.db.models import Count
 from django.db.models import Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.decorators import owner_required
 from accounts.models import ActivityLog
-from accounts.utils import log_activity
+from accounts.utils import log_activity, safe_parse_date
 
 from .forms import CategoryForm, CustomerForm, SupplierForm, TransactionForm
 from .models import Category, Customer, Supplier, Transaction
@@ -25,8 +24,8 @@ def transaction_list(request):
     category_id = request.GET.get("category", "").strip()
     date_from_raw = request.GET.get("date_from", "").strip()
     date_to_raw = request.GET.get("date_to", "").strip()
-    date_from = parse_date(date_from_raw) if date_from_raw else None
-    date_to = parse_date(date_to_raw) if date_to_raw else None
+    date_from = safe_parse_date(date_from_raw)
+    date_to = safe_parse_date(date_to_raw)
 
     transactions = Transaction.objects.filter(user=request.user).select_related(
         "category", "customer", "supplier"
@@ -42,7 +41,7 @@ def transaction_list(request):
         transactions = transactions.filter(type=kind)
     else:
         kind = ""
-    if category_id.isdigit():
+    if category_id.isascii() and category_id.isdigit() and len(category_id) <= 9:
         transactions = transactions.filter(category_id=category_id, category__user=request.user)
     else:
         category_id = ""

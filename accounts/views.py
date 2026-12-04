@@ -6,7 +6,6 @@ from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction as db_transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -20,7 +19,7 @@ from .forms import (
     StyledPasswordChangeForm,
 )
 from .models import ActivityLog, User
-from .utils import log_activity
+from .utils import log_activity, safe_parse_date
 
 
 # --- Registration / login / logout ------------------------------------------
@@ -90,8 +89,8 @@ def owner_dashboard(request):
     transactions = Transaction.objects.filter(user=request.user)
     date_from_raw = request.GET.get("date_from", "").strip()
     date_to_raw = request.GET.get("date_to", "").strip()
-    date_from = parse_date(date_from_raw) if date_from_raw else None
-    date_to = parse_date(date_to_raw) if date_to_raw else None
+    date_from = safe_parse_date(date_from_raw)
+    date_to = safe_parse_date(date_to_raw)
 
     if date_from_raw and date_from:
         transactions = transactions.filter(transaction_date__gte=date_from)
